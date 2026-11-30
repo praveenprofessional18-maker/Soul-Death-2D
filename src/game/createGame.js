@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import LoopScene from './scenes/LoopScene'
 
 export function createGame(parent, callbacks) {
-  return new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     width: 1280,
@@ -19,4 +19,9 @@ export function createGame(parent, callbacks) {
     },
     scene: [new LoopScene(callbacks)],
   })
+  if (game.canvas) {
+    game.canvas.tabIndex = 0
+    game.canvas.focus()
+  }
+  return game
 }

@@ -21,28 +21,36 @@ npm run preview
 ## Controls
 
 - Move: A / D
-- Jump: W / Space
-- Sprint: Shift
-- Attack: J
-- Special: K
-- Dodge: L
-- Interact: E
+- Jump / double jump / wall jump: W / Space
+- Sprint: hold Shift; slide: Shift + S
+- Attack: J (three-hit combo); heavy attack: Shift + J after unlocking
+- Block: hold C; dodge / air dash: L
+- Inferno Warrior (after awakening): K fire chain, hold Z to charge a projectile, X spin, V meteor slam, B uppercut, R ultimate form
+- Shadow Warrior (after awakening): K shadow dash, Z bind, X clones, V aerial slash / void burst, B teleport strike, R ultimate form
+- Dual-hero ultimate: U
+- Interact: E (memories also collect when approached)
 - Switch hero: Q
-- Use item: F
+- Move list: M
+- Skill tree / inventory dossier: F or I; unlock skills with 1 / 2 / 3
 - Pause: Escape
 
-Mobile touch controls and fullscreen mode are included.
+The forest training dummy is near the far end of the forest; press E nearby for practice guidance. Mobile touch controls, an in-game pause menu, fullscreen mode, and High/Low effects quality settings are included.
 
 ## Features
 
-- Seven connected chapters
-- Switchable Blade and Phantom heroes
-- Companion AI
-- Melee and special attacks, dodge, health and energy
-- Enemy AI and checkpoint recovery
-- Stone and shadow guardian boss phases
-- Procedural artwork and visual effects
-- LocalStorage save support
-- Responsive Phaser canvas
+- Seven chapters across a nighttime city, police chase, sunset forest, and ancient ruins
+- Original locally generated pixel-art hero spritesheets and animated Inferno / Shadow effects
+- Five-layer forest parallax with distant mountains, jungle trees, textured ground, platforms, waterfall, reflections, fireflies, birds, and atmospheric fog
+- Chapter-specific procedural city, chase-road, forest, and ruins ground textures
+- Switchable Blade and Phantom heroes with companion behavior and a combined third-hit strike
+- Three-hit combos, heavy attacks, functional supernatural abilities, cooldowns, hit-stop, knockback, blocking/counters, dodge slow-motion, screen shake, and ultimate forms
+- Double jumps, wall slides / jumps, air dashes, sprinting, and ground slides
+- A forest mini-boss and a durable training dummy for practicing moves
+- XP, levels, persistent ability unlocks, weapon upgrades, a skill/inventory dossier, and three character forms
+- Enemy pursuit AI, forest mini-boss, two multi-phase guardians, and checkpoint recovery
+- Story memories retained across time-loop resets, loop-dependent changes, hidden paths, and False Escape / Eternal Loop / True Escape outcomes
+- Chapter selection, Normal/Hard difficulty, save/continue, health/energy HUD, and minimap
+- LocalStorage save support with compatibility for earlier `{ "chapter": ... }` saves
+- Synthesized local combat tones and responsive Phaser canvas; no external assets or paid APIs required
 
-All artwork is original procedural canvas/Phaser content. No third-party character or environment assets are required.
+Artwork is generated locally by `scripts/generate_forest_assets.py`; no third-party character or environment assets or paid APIs are required.
