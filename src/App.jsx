@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import Phaser from 'phaser'
 import { createGame } from './game/createGame'
+import { clearSave, readSave, writeSave } from './game/systems/saveData'
 import './App.css'
 
 const chapters = [
-  ['01', 'THE WANTED', 'Reach the escape vehicle'],
-  ['02', 'MIDNIGHT CHASE', 'Lose the police'],
-  ['03', 'FORBIDDEN FOREST', 'Find the ancient portal'],
-  ['04', 'AWAKENING', 'Claim both weapons'],
-  ['05', 'STONE GUARDIAN', 'Defeat the guardian'],
-  ['06', 'SHADOW GUARDIAN', 'Break the shadow'],
-  ['07', 'THE LOOP', 'Enter the exit portal'],
+  ['01', 'THE BEGINNING', 'Learn movement and combat'],
+  ['02', 'HAUNTED FOREST', 'Explore and defeat shadows'],
+  ['03', 'LOST DUNGEON', 'Solve the dungeon path'],
+  ['04', 'FORGOTTEN KINGDOM', 'Stand with your companion'],
+  ['05', 'SHADOW CASTLE', 'Defeat the Red Striker'],
+  ['06', 'SOUL DEATH', 'Break the Blue Sentinel'],
 ]
 
 function OpeningCinematic({ onSkip, closing, muted, onToggleMuted }) {
@@ -22,7 +21,7 @@ function OpeningCinematic({ onSkip, closing, muted, onToggleMuted }) {
   }))
 
   return (
-    <section className={`opening-cinematic${closing ? ' is-closing' : ''}`} aria-label="The Mystery Loop opening">
+    <section className={`opening-cinematic${closing ? ' is-closing' : ''}`} aria-label="SOUL DEATH opening">
       <div className="opening-art" aria-hidden="true">
         <div className="opening-smoke smoke-one" />
         <div className="opening-smoke smoke-two" />
@@ -85,7 +84,7 @@ function OpeningCinematic({ onSkip, closing, muted, onToggleMuted }) {
       </div>
       <div className="opening-title">
         <p>THE NIGHT REMEMBERS</p>
-        <h1>THE MYSTERY <em>LOOP</em></h1>
+        <h1>SOUL <em>DEATH</em></h1>
       </div>
       <div className="opening-actions">
         <button type="button" onClick={onToggleMuted}>{muted ? 'GAME AUDIO OFF' : 'GAME AUDIO ON'}</button>
@@ -108,15 +107,6 @@ export default function App() {
   const [ending, setEnding] = useState('falseEscape')
   const [difficulty, setDifficulty] = useState(() => readSave().difficulty || 'NORMAL')
   const [quality, setQuality] = useState(() => localStorage.getItem('mystery-loop-quality') || 'HIGH')
-
-  function readSave() {
-    try {
-      return JSON.parse(localStorage.getItem('mystery-loop-save') || '{}')
-    } catch (error) {
-      console.warn('Could not read the Mystery Loop save.', error)
-      return {}
-    }
-  }
 
   useEffect(() => {
     if (screen === 'game' && host.current && !gameRef.current) {
@@ -159,7 +149,12 @@ export default function App() {
   }
 
   function newGame() {
-    localStorage.removeItem('mystery-loop-save')
+    try {
+      clearSave()
+    } catch (error) {
+      console.error('Could not start a new SOUL DEATH game.', error)
+      return
+    }
     startGame(0)
   }
 
@@ -190,9 +185,12 @@ export default function App() {
 
   function cycleDifficulty() {
     const next = difficulty === 'NORMAL' ? 'HARD' : 'NORMAL'
-    setDifficulty(next)
-    const save = readSave()
-    localStorage.setItem('mystery-loop-save', JSON.stringify({ ...save, difficulty: next }))
+    try {
+      writeSave({ ...readSave(), difficulty: next })
+      setDifficulty(next)
+    } catch (error) {
+      console.error('Could not save the SOUL DEATH difficulty setting.', error)
+    }
   }
 
   function cycleQuality() {
@@ -218,7 +216,7 @@ export default function App() {
           <div className="pause-backdrop">
             <section className="pause-panel">
               <p className="eyebrow">SYSTEM PAUSED</p>
-              <h2>THE MYSTERY LOOP</h2>
+              <h2>SOUL DEATH</h2>
               <button onClick={resumeGame}>RESUME</button>
               <button onClick={saveGame}>SAVE GAME</button>
               <button onClick={cycleQuality}>EFFECTS: {quality}</button>
@@ -235,8 +233,8 @@ export default function App() {
   if (screen === 'ending') {
     const endingCopy = {
       falseEscape: ['FALSE ESCAPE', 'The city releases you. The night remembers.', 'The world has reset; your memories remain.'],
-      eternalLoop: ['ETERNAL LOOP', 'You found the exit, but not the way out.', 'The loop closes around every forgotten clue.'],
-      trueEscape: ['TRUE ESCAPE', 'The memories align. The loop is broken.', 'For the first time, dawn reaches the city.'],
+      eternalLoop: ['ETERNAL LOOP', 'You found the ending, but not the way out.', 'The loop closes around every forgotten clue.'],
+      trueEscape: ['TRUE ESCAPE', 'The memories align. The curse is broken.', 'For the first time, dawn reaches the kingdom.'],
     }[ending]
     return (
       <main className="ending-screen">
@@ -258,7 +256,7 @@ export default function App() {
     <main className="menu-screen">
       <div className="rain" />
       <header>
-        <div className="brand-mark">M<span>LOOP</span></div>
+        <div className="brand-mark">S<span>DEATH</span></div>
         <nav>
           <button onClick={toggleFullscreen}>FULLSCREEN</button>
           <button onClick={() => setMuted(v => !v)}>{muted ? 'SOUND OFF' : 'SOUND ON'}</button>
@@ -268,9 +266,9 @@ export default function App() {
       </header>
 
       <section className="title-lockup">
-        <p className="eyebrow">A 2D ACTION MYSTERY</p>
-        <h1>THE MYSTERY<br /><em>LOOP</em></h1>
-        <p className="tagline">You escaped the city. You entered the loop.</p>
+        <p className="eyebrow">A 2D DARK-FANTASY ACTION RPG</p>
+        <h1>SOUL<br /><em>DEATH</em></h1>
+        <p className="tagline">The kingdom is dying. Your soul remembers.</p>
         <div className="menu-actions">
           <button className="primary" onClick={() => startGame(0)}>PLAY</button>
           <button onClick={continueGame}>CONTINUE</button>

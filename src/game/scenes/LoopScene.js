@@ -1,22 +1,27 @@
 import Phaser from 'phaser'
+import { LAST_CHAPTER, readSave, writeSave } from '../systems/saveData'
 
 const CHAPTERS = [
-  'THE WANTED',
-  'MIDNIGHT CHASE',
-  'THE FORBIDDEN FOREST',
-  'AWAKENING',
-  'STONE GUARDIAN',
-  'SHADOW GUARDIAN',
-  'THE LOOP',
+  'THE BEGINNING',
+  'HAUNTED FOREST',
+  'LOST DUNGEON',
+  'FORGOTTEN KINGDOM',
+  'SHADOW CASTLE',
+  'SOUL DEATH',
 ]
 
-function readProgress() {
-  try {
-    return JSON.parse(localStorage.getItem('mystery-loop-save') || '{}')
-  } catch (error) {
-    console.warn('Could not read the Mystery Loop save.', error)
-    return {}
-  }
+const CHAPTER_CHECKPOINTS = [
+  { x: 150, y: 520 },
+  { x: 150, y: 520 },
+  { x: 150, y: 520 },
+  { x: 150, y: 520 },
+  { x: 700, y: 500 },
+  { x: 1100, y: 500 },
+]
+
+function chapterCheckpoint(index) {
+  const checkpoint = CHAPTER_CHECKPOINTS[index] || CHAPTER_CHECKPOINTS[0]
+  return { ...checkpoint }
 }
 
 export default class LoopScene extends Phaser.Scene {
@@ -50,8 +55,11 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   create() {
-    const saved = readProgress()
-    this.chapter = this.callbacks.chapter ?? 0
+    const saved = readSave()
+    const requestedChapter = this.callbacks.chapter
+    this.chapter = Number.isInteger(requestedChapter) && requestedChapter >= 0 && requestedChapter <= LAST_CHAPTER
+      ? requestedChapter
+      : saved.chapter
     this.loopCount = saved.loopCount || 0
     this.memories = Array.isArray(saved.memories) ? saved.memories : []
     this.xp = saved.xp || 0
@@ -59,6 +67,8 @@ export default class LoopScene extends Phaser.Scene {
     this.abilities = Array.isArray(saved.abilities) ? saved.abilities : []
     this.weaponLevel = saved.weaponLevel || 0
     this.bossCleared = Boolean(saved.bossCleared)
+    this.stoneBossCleared = Boolean(saved.stoneBossCleared)
+    this.shadowBossCleared = Boolean(saved.shadowBossCleared)
     this.powersAwakened = Boolean(saved.powersAwakened || this.chapter >= 2)
     this.difficulty = this.callbacks.difficulty || saved.difficulty || 'NORMAL'
     this.quality = this.callbacks.quality || 'HIGH'
@@ -66,7 +76,7 @@ export default class LoopScene extends Phaser.Scene {
     this.health = [100, 100]
     this.energy = [80, 80]
     this.dead = false
-    this.checkpoint = { x: 150, y: 520 }
+    this.checkpoint = chapterCheckpoint(this.chapter)
     this.worldWidth = 4200
     this.physics.world.setBounds(0, 0, this.worldWidth, 720)
     this.cameras.main.setBounds(0, 0, this.worldWidth, 720)
@@ -81,7 +91,10 @@ export default class LoopScene extends Phaser.Scene {
     this.createStoryFragments()
     this.createDossier()
     this.setChapter(this.chapter)
+    if (saved.chapter === this.chapter) this.checkpoint = { ...saved.checkpoint }
+    this.heroes.forEach(hero => hero.setPosition(this.checkpoint.x, this.checkpoint.y))
     this.cameras.main.startFollow(this.heroes[0], true, 0.08, 0.08)
+    this.cameras.main.setDeadzone(280, 140)
     this.callbacks.onChapter?.(this.chapter)
   }
 
@@ -345,6 +358,8 @@ export default class LoopScene extends Phaser.Scene {
       hero.body.setSize(22, 52).setOffset(5, 8)
       hero.health = this.health[i]
       hero.energy = this.energy[i]
+      hero.stamina = 100
+      hero.staminaRegenAt = 0
       hero.combo = 0
       hero.comboAt = 0
       hero.blocking = false
@@ -362,8 +377,8 @@ export default class LoopScene extends Phaser.Scene {
     this.inactive = this.heroes[1]
     this.enemies = this.physics.add.group()
 
-    if (this.chapter === 4) this.spawnBoss('stoneBoss', 700)
-    if (this.chapter === 5) this.spawnBoss('shadowBoss', 700)
+    if (this.chapter === 4 && !this.stoneBossCleared) this.spawnBoss('stoneBoss', 700)
+    if (this.chapter === 5 && !this.shadowBossCleared) this.spawnBoss('shadowBoss', 700)
     if (this.chapter >= 3 && this.chapter < 4) {
       for (let i = 0; i < 4; i++) this.spawnEnemy(900 + i * 420)
     }
@@ -440,16 +455,18 @@ export default class LoopScene extends Phaser.Scene {
 
   createHud() {
     this.hud = this.add.container(24, 24).setScrollFactor(0).setDepth(50)
-    this.hudBg = this.add.rectangle(0, 0, 390, 132, 0x08100f, .82).setOrigin(0)
+    this.hudBg = this.add.rectangle(0, 0, 390, 150, 0x08100f, .82).setOrigin(0)
     this.chapterText = this.add.text(18, 10, `CHAPTER 0${this.chapter + 1}  ${CHAPTERS[this.chapter]}`, { fontFamily: 'Impact', fontSize: '17px', fill: '#b9ceca', letterSpacing: 2 })
     this.heroText = this.add.text(18, 38, '01  THE BLADE', { fontFamily: 'Impact', fontSize: '14px', fill: '#70b1bd' })
     this.healthText = this.add.text(18, 64, 'HEALTH', { fontFamily: 'Impact', fontSize: '10px', fill: '#839d98' })
     this.healthBar = this.add.rectangle(74, 68, 260, 8, 0xa7c9c2).setOrigin(0)
     this.energyText = this.add.text(18, 82, 'ENERGY', { fontFamily: 'Impact', fontSize: '10px', fill: '#839d98' })
     this.energyBar = this.add.rectangle(74, 86, 260, 5, 0x5c86a7).setOrigin(0)
-    this.objective = this.add.text(18, 100, 'Objective: Move toward the city exit', { fontFamily: 'Impact', fontSize: '11px', fill: '#9ab3ad' })
-    this.progressText = this.add.text(18, 116, '', { fontFamily: 'Impact', fontSize: '10px', fill: '#77aaa3' })
-    this.hud.add([this.hudBg, this.chapterText, this.heroText, this.healthText, this.healthBar, this.energyText, this.energyBar, this.objective, this.progressText])
+    this.staminaText = this.add.text(18, 96, 'STAMINA', { fontFamily: 'Impact', fontSize: '10px', fill: '#839d98' })
+    this.staminaBar = this.add.rectangle(74, 100, 260, 5, 0xc3a777).setOrigin(0)
+    this.objective = this.add.text(18, 114, 'Objective: Move toward the city exit', { fontFamily: 'Impact', fontSize: '11px', fill: '#9ab3ad' })
+    this.progressText = this.add.text(18, 130, '', { fontFamily: 'Impact', fontSize: '10px', fill: '#77aaa3' })
+    this.hud.add([this.hudBg, this.chapterText, this.heroText, this.healthText, this.healthBar, this.energyText, this.energyBar, this.staminaText, this.staminaBar, this.objective, this.progressText])
     this.mapBg = this.add.rectangle(1130, 40, 230, 28, 0x07100f, .8).setScrollFactor(0).setDepth(50)
     this.mapTrack = this.add.rectangle(1022, 40, 194, 2, 0x46635c).setOrigin(0).setScrollFactor(0).setDepth(51)
     this.mapMarker = this.add.triangle(1022, 40, 0, 8, 8, 8, 4, 0, 0xbfe5d6).setScrollFactor(0).setDepth(52)
@@ -472,6 +489,24 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   createMobileControls() {
+    this.mobile = {}
+    const joystick = this.add.container(105, 650).setScrollFactor(0).setDepth(82)
+    const joystickBase = this.add.circle(0, 0, 48, 0x091513, .72).setInteractive()
+    const joystickKnob = this.add.circle(0, 0, 21, 0x9fbab4, .82)
+    joystick.add([joystickBase, joystickKnob])
+    joystick.setPosition(105, 650)
+    joystickBase.on('pointerdown', pointer => {
+      joystickBase.setScrollFactor(0)
+      this.updateMobileJoystick(pointer, joystick, joystickKnob)
+    })
+    joystickBase.on('pointermove', pointer => {
+      if (pointer.isDown) this.updateMobileJoystick(pointer, joystick, joystickKnob)
+    })
+    joystickBase.on('pointerup', () => this.resetMobileJoystick(joystick, joystickKnob))
+    joystickBase.on('pointerout', pointer => {
+      if (!pointer.isDown) this.resetMobileJoystick(joystick, joystickKnob)
+    })
+
     const makeButton = (x, y, label, key) => {
       const zone = this.add.circle(x, y, 34, 0x091513, .72).setScrollFactor(0).setDepth(80).setInteractive()
       zone.label = this.add.text(x, y, label, { fontFamily: 'Impact', fontSize: '18px', fill: '#a7bbb7' }).setOrigin(.5).setScrollFactor(0).setDepth(81)
@@ -479,6 +514,7 @@ export default class LoopScene extends Phaser.Scene {
         const hero = this.heroes[this.active]
         if (key === 'interact') this.interact()
         else if (key === 'attack') this.attack(hero, this.time.now)
+        else if (key === 'heavy') this.attack(hero, this.time.now, true)
         else if (key === 'special') this.special(hero)
         else if (key === 'dodge') this.dodge(hero)
         else if (key === 'jump') this.mobile.jumpPressed = true
@@ -493,14 +529,13 @@ export default class LoopScene extends Phaser.Scene {
       zone.on('pointerout', () => { this.mobile[key] = false })
       return zone
     }
-    this.mobile = {}
-    makeButton(55, 650, '◀', 'left')
-    makeButton(125, 650, '▶', 'right')
     makeButton(195, 650, '▲', 'jump')
-    makeButton(980, 650, 'E', 'interact')
-    makeButton(1120, 650, 'J', 'attack')
-    makeButton(1190, 650, 'K', 'special')
+    makeButton(900, 650, 'E', 'interact')
+    makeButton(980, 650, 'H', 'heavy')
     makeButton(1060, 650, 'L', 'dodge')
+    makeButton(1140, 650, 'J', 'attack')
+    makeButton(1220, 650, 'K', 'special')
+    makeButton(900, 584, 'C', 'block')
     this.powerControls = [
       [980, 'Z', 'primary'], [1040, 'X', 'secondary'], [1100, 'V', 'aerial'],
       [1160, 'B', 'uppercut'], [1220, 'U', 'dual'],
@@ -509,6 +544,23 @@ export default class LoopScene extends Phaser.Scene {
       control.setVisible(false)
       control.label.setVisible(false)
     })
+  }
+
+  updateMobileJoystick(pointer, joystick, knob) {
+    const dx = pointer.x - joystick.x
+    const dy = pointer.y - joystick.y
+    const distance = Math.sqrt(dx * dx + dy * dy)
+    const limit = 30
+    const scale = distance > limit ? limit / distance : 1
+    knob.setPosition(dx * scale, dy * scale)
+    this.mobile.left = dx * scale < -10
+    this.mobile.right = dx * scale > 10
+  }
+
+  resetMobileJoystick(joystick, knob) {
+    knob.setPosition(0, 0)
+    this.mobile.left = false
+    this.mobile.right = false
   }
 
   createStoryFragments() {
@@ -609,8 +661,11 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   saveProgress(chapter = this.chapter) {
+    const savedChapter = Number.isInteger(chapter) && chapter >= 0 && chapter <= LAST_CHAPTER
+      ? chapter
+      : this.chapter
     const save = {
-      chapter,
+      chapter: savedChapter,
       loopCount: this.loopCount,
       memories: this.memories,
       xp: this.xp,
@@ -618,10 +673,20 @@ export default class LoopScene extends Phaser.Scene {
       abilities: this.abilities,
       weaponLevel: this.weaponLevel,
       bossCleared: this.bossCleared,
+      stoneBossCleared: this.stoneBossCleared,
+      shadowBossCleared: this.shadowBossCleared,
       powersAwakened: this.powersAwakened,
       difficulty: this.difficulty,
+      checkpoint: savedChapter === this.chapter
+        ? this.checkpoint
+        : chapterCheckpoint(savedChapter),
     }
-    localStorage.setItem('mystery-loop-save', JSON.stringify(save))
+    try {
+      writeSave(save)
+    } catch (error) {
+      console.error('Could not save SOUL DEATH progress.', error)
+      this.dialogue?.setText('SAVE FAILED — PROGRESS MAY NOT BE STORED')
+    }
   }
 
   earnXp(amount) {
@@ -673,9 +738,9 @@ export default class LoopScene extends Phaser.Scene {
 
   setChapter(index) {
     this.chapter = index
-    this.checkpoint = { x: 150, y: 520 }
+    this.checkpoint = chapterCheckpoint(index)
     this.applyChapterEnvironment(index)
-    this.chapterText?.setText(`CHAPTER 0${index + 1}  ${CHAPTERS[index] || 'THE LOOP'}`)
+    this.chapterText?.setText(`LEVEL 0${index + 1}  ${CHAPTERS[index] || 'SOUL DEATH'}`)
     this.objective?.setText([
       'Objective: Reach the escape vehicle',
       'Objective: Lose the police and search the road',
@@ -769,7 +834,10 @@ export default class LoopScene extends Phaser.Scene {
       return
     }
     this.updateForestParallax(time, delta)
-    this.updateHeroes(time)
+    this.updateHeroes(time, delta)
+    this.heroes.forEach((hero, index) => {
+      if (index !== this.active) this.updateStamina(hero, time, delta)
+    })
     this.collectNearbyMemory()
     this.updateEnemies(time)
     this.updateCompanion()
@@ -791,15 +859,19 @@ export default class LoopScene extends Phaser.Scene {
     this.waterfall.tilePositionY += delta * .12
   }
 
-  updateHeroes(time) {
+  updateHeroes(time, delta) {
     const hero = this.heroes[this.active]
     if (!hero.body) return
     this.trainingMode = Boolean(this.trainingDummy?.visible && Math.abs(hero.x - this.trainingDummy.x) < 300)
     const left = this.keys.A.isDown || this.mobile.left
     const right = this.keys.D.isDown || this.mobile.right
-    const sprint = this.keys.SHIFT.isDown
+    const sprint = this.keys.SHIFT.isDown && hero.stamina > 0
     const down = this.keys.S.isDown || this.keys.DOWN.isDown
-    hero.blocking = this.keys.C.isDown
+    hero.blocking = (this.keys.C.isDown || this.mobile.block) && hero.stamina > 0
+
+    const moving = left !== right
+    this.updateStamina(hero, time, delta, hero.blocking ? 14 : sprint && moving ? 9 : 0)
+    if (hero.stamina <= 0) hero.blocking = false
 
     const grounded = hero.body.blocked.down || hero.body.touching.down
     if (grounded) {
@@ -926,6 +998,17 @@ export default class LoopScene extends Phaser.Scene {
     this.updateHud(hero)
   }
 
+  updateStamina(hero, time, delta, drainPerSecond = 0) {
+    if (drainPerSecond > 0 && hero.stamina > 0) {
+      hero.stamina = Math.max(0, hero.stamina - drainPerSecond * delta / 1000)
+      hero.staminaRegenAt = time + 650
+      return
+    }
+    if (time >= hero.staminaRegenAt) {
+      hero.stamina = Math.min(100, hero.stamina + 28 * delta / 1000)
+    }
+  }
+
   updateCompanion() {
     const companion = this.heroes[this.active === 0 ? 1 : 0]
     const hero = this.heroes[this.active]
@@ -933,12 +1016,20 @@ export default class LoopScene extends Phaser.Scene {
     if (Math.abs(gap) > 90) companion.setVelocityX(Math.sign(gap) * 170)
   }
 
-  attack(hero, time) {
+  attack(hero, time, forceHeavy = false) {
     if (!hero || hero.cooldown || time < (hero.attackReadyAt || 0)) return
+    const heavy = (forceHeavy || this.keys.SHIFT.isDown) && this.abilities.includes('heavy') && this.powersAwakened
+    if (forceHeavy && !heavy) {
+      this.dialogue.setText('HEAVY STRIKE IS LOCKED')
+      return
+    }
+    if (heavy && !this.spendStamina(hero, 24, time)) {
+      this.dialogue.setText('NOT ENOUGH STAMINA')
+      return
+    }
     if (time - hero.comboAt > 1050) hero.combo = 0
     hero.combo = (hero.combo % 3) + 1
     hero.comboAt = time
-    const heavy = this.keys.SHIFT.isDown && this.abilities.includes('heavy') && this.powersAwakened
     const combined = hero.combo === 3 && Phaser.Math.Distance.Between(hero.x, hero.y, this.heroes[1 - this.active].x, this.heroes[1 - this.active].y) < 120
     hero.attackReadyAt = time + (heavy ? 520 : 240)
     hero.attackAnimUntil = time + (heavy ? 440 : 360)
@@ -961,6 +1052,7 @@ export default class LoopScene extends Phaser.Scene {
       } else {
         this.playCombatEffect(style, 0, hero.x + facing * 38, hero.y, .58, hero.flipX)
       }
+
       if (combined) {
         this.heroes.forEach(companion => { companion.energy = Math.max(0, companion.energy - 8) })
         this.playCombatEffect('inferno', 6, hero.x, hero.y - 5, 1.6)
@@ -976,6 +1068,13 @@ export default class LoopScene extends Phaser.Scene {
       hero.attackPhase = 'attack'
       this.time.delayedCall(100, () => { if (hero.active) hero.attackPhase = 'recover' })
     })
+  }
+
+  spendStamina(hero, amount, time) {
+    if (hero.stamina < amount) return false
+    hero.stamina -= amount
+    hero.staminaRegenAt = time + 650
+    return true
   }
 
   getCombatTargets() {
@@ -1270,13 +1369,18 @@ export default class LoopScene extends Phaser.Scene {
   dodge(hero) {
     if (hero.dodging) return
     const airborne = !hero.body.blocked.down && !hero.body.touching.down
+    if (airborne) {
+      if (!hero.airDashReady) {
+        return
+      }
+    }
+    if (!this.spendStamina(hero, 18, this.time.now)) {
+      this.dialogue.setText('NOT ENOUGH STAMINA')
+      return
+    }
     hero.dodging = true
     hero.dodgeAt = this.time.now
     if (airborne) {
-      if (!hero.airDashReady) {
-        hero.dodging = false
-        return
-      }
       hero.airDashReady = false
       hero.setVelocity(hero.flipX ? -520 : 520, 0)
       this.spawnAfterimages(hero, hero.x, hero.x + (hero.flipX ? -150 : 150), 3)
@@ -1301,7 +1405,7 @@ export default class LoopScene extends Phaser.Scene {
     const style = this.active === 0 ? 'inferno' : 'shadow'
     this.playCombatEffect(style, 6, hero.x + (hero.flipX ? -100 : 100), hero.y, 1.8, hero.flipX)
     this.cameras.main.flash(180, this.active === 0 ? 255 : 152, this.active === 0 ? 149 : 106, this.active === 0 ? 55 : 255)
-    this.dialogue.setText('ULTIMATE FORM — THE LOOP REMEMBERS')
+    this.dialogue.setText('ULTIMATE SOUL MODE — THE CURSE TREMBLES')
     this.time.delayedCall(7000, () => hero.clearTint())
     this.hitTargets(hero, 108, { range: 390, vertical: 220, knockback: 390, launch: -300, impactRow: 6 })
     this.time.delayedCall(1500, () => this.dialogue.setText(''))
@@ -1400,16 +1504,19 @@ export default class LoopScene extends Phaser.Scene {
     this.tweens.add({ targets: this.boss, alpha: 0, angle: 15, scaleY: .2, duration: 1400, onComplete: () => {
       this.boss.destroy()
       this.bossHud.setVisible(false)
-      this.bossCleared = true
       this.earnXp(100)
       if (this.chapter === 4) {
+        this.stoneBossCleared = true
         this.chapter = 5
         this.spawnBoss('shadowBoss', 1100)
       } else {
-        this.chapter = 6
+        this.shadowBossCleared = true
+        this.bossCleared = true
       }
+      this.restoreParty()
       this.callbacks.onChapter?.(this.chapter)
       this.setChapter(this.chapter)
+      this.saveProgress(this.chapter)
     } })
   }
 
@@ -1463,7 +1570,7 @@ export default class LoopScene extends Phaser.Scene {
     this.dead = true
     this.heroes[this.active].dying = true
     this.heroes[this.active].anims.play(`${this.active === 0 ? 'blade' : 'phantom'}-death`, true)
-    this.dialogue.setText('THE LOOP RESTORES YOU — checkpoint reached')
+    this.dialogue.setText('SOUL DEATH RESTORES YOU — checkpoint reached')
     this.time.delayedCall(900, () => {
       this.health[this.active] = 100
       this.heroes[this.active].setPosition(this.checkpoint.x, this.checkpoint.y)
@@ -1475,12 +1582,22 @@ export default class LoopScene extends Phaser.Scene {
     })
   }
 
+  restoreParty() {
+    this.health = [100, 100]
+    this.heroes.forEach((hero, index) => {
+      hero.health = 100
+      hero.energy = Math.min(100, hero.energy + 35)
+      this.energy[index] = hero.energy
+    })
+  }
+
   updateHud(hero) {
     const stage = hero.formUntil > this.time.now ? 'ULTIMATE' : this.powersAwakened ? 'AWAKENED' : 'HUMAN'
     this.heroText.setText(`${this.active === 0 ? '01  THE BLADE' : '02  THE PHANTOM'}  /  ${stage}`)
     this.heroText.setColor(this.active === 0 ? '#70b1bd' : '#b191d3')
     this.healthBar.setScale(hero.health / 100, 1)
     this.energyBar.setScale(hero.energy / 100, 1)
+    this.staminaBar.setScale(hero.stamina / 100, 1)
     this.progressText.setText(`LV ${this.level}  XP ${this.xp}  MEMORIES ${this.memories.length}/3  LOOP ${this.loopCount + 1}`)
     this.mapMarker.x = 1022 + (hero.x / this.worldWidth) * 194
   }
@@ -1491,7 +1608,7 @@ export default class LoopScene extends Phaser.Scene {
     if (this.chapter === 1 && hero.x > 2600) this.advanceChapter(2)
     if (this.chapter === 2 && hero.x > 3550) this.advanceChapter(3)
     if (this.chapter === 3 && hero.x > 2000) this.advanceChapter(4)
-    if (this.chapter === 6 && hero.x > 3550 && !this.exitTriggered) {
+    if (this.chapter === 5 && hero.x > 3550 && !this.exitTriggered) {
       this.exitTriggered = true
       this.time.delayedCall(700, () => this.resolveExit())
     }
@@ -1550,7 +1667,7 @@ export default class LoopScene extends Phaser.Scene {
 
   resolveExit() {
     if (this.memories.length >= 3 && this.bossCleared) {
-      this.saveProgress(6)
+      this.saveProgress(LAST_CHAPTER)
       this.callbacks.onGameEnd?.('trueEscape')
     } else if (this.loopCount >= 2) {
       this.saveProgress(0)
@@ -1567,7 +1684,8 @@ export default class LoopScene extends Phaser.Scene {
     if (index === this.chapter + 1) {
       this.chapter = index
       this.callbacks.onChapter?.(index)
-      this.checkpoint = { x: 150, y: 520 }
+      this.restoreParty()
+      this.checkpoint = chapterCheckpoint(index)
       this.heroes.forEach(h => h.setPosition(this.checkpoint.x, this.checkpoint.y))
       this.setChapter(index)
       this.saveProgress(index)
@@ -1581,7 +1699,6 @@ export default class LoopScene extends Phaser.Scene {
       }
       if (index === 4) this.spawnBoss('stoneBoss', 700)
       if (index === 5 && !this.boss?.active) this.spawnBoss('shadowBoss', 1100)
-      if (index === 6) this.time.delayedCall(1200, () => this.callbacks.onGameEnd?.())
     }
   }
 }

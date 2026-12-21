@@ -1,6 +1,6 @@
-# THE MYSTERY LOOP
+# SOUL DEATH
 
-A frontend-only 2D action mystery demo built with React, Vite and Phaser 3.
+A frontend-only 2D dark-fantasy action RPG prototype built with React, Vite and Phaser 3.
 
 ## Run
 
@@ -9,13 +9,19 @@ npm install
 npm run dev
 ```
 
-Open the local Vite URL and select **Play Now**.
+Open the local Vite URL and select **PLAY**.
 
 ## Production
 
 ```bash
 npm run build
 npm run preview
+```
+
+## Tests
+
+```bash
+npm test
 ```
 
 ## Controls
@@ -34,7 +40,7 @@ npm run preview
 - Skill tree / inventory dossier: F or I; unlock skills with 1 / 2 / 3
 - Pause: Escape
 
-The forest training dummy is near the far end of the forest; press E nearby for practice guidance. Mobile touch controls, an in-game pause menu, fullscreen mode, and High/Low effects quality settings are included.
+The forest training dummy is near the far end of the forest; press E nearby for practice guidance. Mobile touch controls include a virtual joystick, action buttons, an in-game pause menu, fullscreen mode, and High/Low effects quality settings.
 
 ## Features
 
@@ -44,6 +50,7 @@ The forest training dummy is near the far end of the forest; press E nearby for 
 - Chapter-specific procedural city, chase-road, forest, and ruins ground textures
 - Switchable Blade and Phantom heroes with companion behavior and a combined third-hit strike
 - Three-hit combos, heavy attacks, functional supernatural abilities, cooldowns, hit-stop, knockback, blocking/counters, dodge slow-motion, screen shake, and ultimate forms
+- A stamina resource that regenerates over time and is consumed by sprinting, heavy attacks, dodging, and blocking
 - Double jumps, wall slides / jumps, air dashes, sprinting, and ground slides
 - A forest mini-boss and a durable training dummy for practicing moves
 - XP, levels, persistent ability unlocks, weapon upgrades, a skill/inventory dossier, and three character forms
