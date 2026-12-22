@@ -104,6 +104,29 @@ export default function App() {
   const [introVisible, setIntroVisible] = useState(true)
   const [introClosing, setIntroClosing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsTrigger = useRef(null)
+
+  function closeSettings() {
+    setSettingsOpen(false)
+    settingsTrigger.current?.focus()
+  }
+
+  function handleSettingsKeyDown(event) {
+    if (event.key === 'Escape') {
+      closeSettings()
+      return
+    }
+    if (event.key !== 'Tab') return
+
+    const buttons = event.currentTarget.querySelectorAll('button:enabled')
+    const first = buttons[0]
+    const last = buttons[buttons.length - 1]
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault()
+      const next = event.shiftKey ? last : first
+      next.focus()
+    }
+  }
   const [ending, setEnding] = useState('falseEscape')
   const [difficulty, setDifficulty] = useState(() => readSave().difficulty || 'NORMAL')
   const [quality, setQuality] = useState(() => localStorage.getItem('mystery-loop-quality') || 'HIGH')
@@ -272,7 +295,7 @@ export default function App() {
         <div className="menu-actions">
           <button className="primary" onClick={() => startGame(0)}>PLAY</button>
           <button onClick={continueGame}>CONTINUE</button>
-          <button onClick={() => setSettingsOpen(true)}>SETTINGS</button>
+          <button ref={settingsTrigger} onClick={() => setSettingsOpen(true)}>SETTINGS</button>
           <button onClick={newGame}>NEW GAME</button>
         </div>
       </section>
@@ -303,14 +326,14 @@ export default function App() {
         />
       )}
       {settingsOpen && (
-        <div className="settings-backdrop" role="presentation" onClick={() => setSettingsOpen(false)}>
-          <section className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={event => event.stopPropagation()}>
+        <div className="settings-backdrop" role="presentation" onClick={closeSettings}>
+          <section className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" onKeyDown={handleSettingsKeyDown} onClick={event => event.stopPropagation()}>
             <p className="eyebrow">SYSTEM SETTINGS</p>
             <h2 id="settings-title">THE NIGHT LISTENS</h2>
-            <button onClick={cycleDifficulty}>DIFFICULTY: {difficulty}</button>
+            <button autoFocus onClick={cycleDifficulty}>DIFFICULTY: {difficulty}</button>
             <button onClick={cycleQuality}>EFFECTS: {quality}</button>
             <button onClick={() => setMuted(value => !value)}>{muted ? 'SOUND OFF' : 'SOUND ON'}</button>
-            <button className="settings-close" onClick={() => setSettingsOpen(false)}>RETURN TO MENU</button>
+            <button className="settings-close" onClick={closeSettings}>RETURN TO MENU</button>
           </section>
         </div>
       )}
