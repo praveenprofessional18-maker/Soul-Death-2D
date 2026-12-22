@@ -23,6 +23,20 @@ test('an enemy defeated by a counter before its turn cannot act', () => {
   assert.deepEqual(updated, [attacker])
 })
 
+test('enemies spawned during an update first act on the next update', () => {
+  const enemies = [{ id: 'summoner', active: true }]
+  const updated = []
+  forEachActiveEnemy(enemies, enemy => {
+    updated.push(enemy.id)
+    if (enemy.id === 'summoner') enemies.push({ id: 'reinforcement', active: true })
+  })
+  assert.deepEqual(updated, ['summoner'])
+
+  updated.length = 0
+  forEachActiveEnemy(enemies, enemy => updated.push(enemy.id))
+  assert.deepEqual(updated, ['summoner', 'reinforcement'])
+})
+
 test('light attacks scale each of the three combo hits with weapon level', () => {
   const hits = weaponLevel => [1, 2, 3].map(combo =>
     attackDamage({ combo, weaponLevel, heavy: false, combined: false }))
