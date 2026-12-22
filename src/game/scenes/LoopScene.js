@@ -496,17 +496,23 @@ export default class LoopScene extends Phaser.Scene {
     const joystickKnob = this.add.circle(0, 0, 21, 0x9fbab4, .82)
     joystick.add([joystickBase, joystickKnob])
     joystick.setPosition(105, 650)
+    let joystickPointer = null
     joystickBase.on('pointerdown', pointer => {
+      if (joystickPointer) return
+      joystickPointer = pointer
       joystickBase.setScrollFactor(0)
       this.updateMobileJoystick(pointer, joystick, joystickKnob)
     })
     joystickBase.on('pointermove', pointer => {
-      if (pointer.isDown) this.updateMobileJoystick(pointer, joystick, joystickKnob)
+      if (pointer === joystickPointer && pointer.isDown) this.updateMobileJoystick(pointer, joystick, joystickKnob)
     })
-    joystickBase.on('pointerup', () => this.resetMobileJoystick(joystick, joystickKnob))
-    joystickBase.on('pointerout', pointer => {
-      if (!pointer.isDown) this.resetMobileJoystick(joystick, joystickKnob)
-    })
+    const releaseJoystick = pointer => {
+      if (pointer !== joystickPointer) return
+      joystickPointer = null
+      this.resetMobileJoystick(joystick, joystickKnob)
+    }
+    this.input.on('pointerup', releaseJoystick)
+    this.input.on('pointerupoutside', releaseJoystick)
 
     const makeButton = (x, y, label, key) => {
       const zone = this.add.circle(x, y, 34, 0x091513, .72).setScrollFactor(0).setDepth(80).setInteractive()
