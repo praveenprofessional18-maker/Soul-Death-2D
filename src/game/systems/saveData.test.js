@@ -42,6 +42,34 @@ test('migrates a legacy completed chapter to the playable final chapter', () => 
   assert.deepEqual(save.checkpoint, { x: 3400, y: 520 })
 })
 
+test('reloading chapter zero preserves loop progress and replaces the final checkpoint', () => {
+  const storage = new MemoryStorage()
+  const progress = { memories: ['forest-mark'], xp: 45, level: 2 }
+  writeSave({ ...progress, chapter: LAST_CHAPTER, checkpoint: { x: 3400, y: 520 } }, storage)
+  writeSave({ ...progress, chapter: 0, loopCount: 1 }, storage)
+
+  const save = readSave(storage)
+  assert.equal(save.chapter, 0)
+  assert.deepEqual(save.checkpoint, { x: 150, y: 520 })
+  assert.equal(save.loopCount, 1)
+  assert.deepEqual(save.memories, progress.memories)
+  assert.equal(save.xp, progress.xp)
+  assert.equal(save.level, progress.level)
+})
+
+test('a fresh game starts with independent memories, abilities and checkpoint', () => {
+  const storage = new MemoryStorage()
+  const first = readSave(storage)
+  first.memories.push('forest-mark')
+  first.abilities.push('dash')
+  first.checkpoint.x = 3400
+
+  const fresh = readSave(storage)
+  assert.deepEqual(fresh.memories, [])
+  assert.deepEqual(fresh.abilities, [])
+  assert.deepEqual(fresh.checkpoint, { x: 150, y: 520 })
+})
+
 test('reads legacy saves and upgrades the stored format', () => {
   const storage = new MemoryStorage()
   storage.setItem(SAVE_KEY, JSON.stringify({ chapter: 2, memories: ['forest-mark'] }))
