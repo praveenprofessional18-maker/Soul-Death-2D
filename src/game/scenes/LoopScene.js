@@ -1421,9 +1421,20 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   ultimate(hero, time) {
-    if (!this.abilities.includes('awakened') || hero.energy < 60 || time < (hero.ultimateReadyAt || 0)) {
-      this.dialogue.setText('AWAKENED FORM REQUIRES THE SKILL AND 60 ENERGY')
-      this.time.delayedCall(1400, () => this.dialogue.setText(''))
+    const cooldownLeft = (hero.ultimateReadyAt || 0) - time
+    let message
+    if (!this.abilities.includes('awakened')) {
+      message = 'UNLOCK THE AWAKENED SKILL FIRST'
+    } else if (cooldownLeft > 0) {
+      message = `ULTIMATE COOLDOWN: ${Math.ceil(cooldownLeft / 1000)}s REMAINING`
+    } else if (hero.energy < 60) {
+      message = `ULTIMATE NEEDS ${Math.ceil(60 - hero.energy)} MORE ENERGY`
+    }
+    if (message) {
+      this.dialogue.setText(message)
+      this.time.delayedCall(1400, () => {
+        if (this.dialogue.text === message) this.dialogue.setText('')
+      })
       return
     }
     hero.energy -= 60
