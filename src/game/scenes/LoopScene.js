@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { attackDamage } from '../systems/combat'
 import { LAST_CHAPTER, readSave, writeSave } from '../systems/saveData'
 
 const CHAPTERS = [
@@ -1039,7 +1040,7 @@ export default class LoopScene extends Phaser.Scene {
     hero.actionBusyUntil = time + (heavy ? 430 : 290)
     hero.cooldown = true
     this.time.delayedCall(240, () => { hero.cooldown = false })
-    const damage = heavy ? 58 + this.weaponLevel * 5 : [24, 34, 52][hero.combo - 1] + this.weaponLevel * 4
+    const damage = attackDamage({ heavy, combined, combo: hero.combo, weaponLevel: this.weaponLevel })
     const facing = hero.flipX ? -1 : 1
     const style = this.active === 0 ? 'inferno' : 'shadow'
     hero.energy = Math.min(100, hero.energy + 2)
@@ -1059,7 +1060,7 @@ export default class LoopScene extends Phaser.Scene {
         this.playCombatEffect('shadow', 6, this.heroes[1 - this.active].x, this.heroes[1 - this.active].y - 5, 1.5)
         this.cameras.main.shake(120, .004)
       }
-      this.hitTargets(hero, heavy ? damage : damage + (combined ? 18 : 0), {
+      this.hitTargets(hero, damage, {
         range: heavy ? 190 : hero.combo === 3 ? 175 : 138,
         vertical: hero.combo === 3 ? 78 : 58,
         knockback: heavy ? 330 : hero.combo === 3 ? 255 : 170,
