@@ -78,6 +78,8 @@ export default class LoopScene extends Phaser.Scene {
     this.health = [100, 100]
     this.energy = [80, 80]
     this.dead = false
+    this.exitTriggered = false
+    this.loopResetPending = false
     this.checkpoint = chapterCheckpoint(this.chapter)
     this.worldWidth = 4200
     this.physics.world.setBounds(0, 0, this.worldWidth, 720)
@@ -665,6 +667,8 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   saveProgress(chapter = this.chapter) {
+    // Late autosaves during the false-exit message must keep the new loop's checkpoint.
+    if (this.loopResetPending) chapter = 0
     const savedChapter = Number.isInteger(chapter) && chapter >= 0 && chapter <= LAST_CHAPTER
       ? chapter
       : this.chapter
@@ -1679,6 +1683,7 @@ export default class LoopScene extends Phaser.Scene {
       this.callbacks.onGameEnd?.('eternalLoop')
     } else {
       this.loopCount += 1
+      this.loopResetPending = true
       this.saveProgress(0)
       this.dialogue.setText('FALSE EXIT — THE WORLD RESETS, BUT YOU REMEMBER')
       this.time.delayedCall(1300, () => this.callbacks.onGameEnd?.('falseEscape'))
