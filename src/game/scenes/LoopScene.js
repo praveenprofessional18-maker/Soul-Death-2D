@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { attackDamage } from '../systems/combat'
+import { attackDamage, forEachActiveEnemy } from '../systems/combat'
 import { joystickState } from '../systems/joystick'
 import { LAST_CHAPTER, readSave, writeSave } from '../systems/saveData'
 
@@ -1450,9 +1450,7 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   updateEnemies(time) {
-    // A counter can remove the attacker and nearby enemies during this update.
-    this.enemies.getChildren().slice().forEach(enemy => {
-      if (!enemy.active) return
+    forEachActiveEnemy(this.enemies.getChildren(), enemy => {
       if (enemy.aiFrozenUntil > time) {
         enemy.setVelocityX(0)
         return

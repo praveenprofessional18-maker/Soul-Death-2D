@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { attackDamage } from './combat.js'
+import { attackDamage, forEachActiveEnemy } from './combat.js'
+
+test('removing the attacker during a counter does not skip the next enemy', () => {
+  const enemies = [{ id: 'attacker', active: true }, { id: 'survivor', active: true }]
+  const updated = []
+  forEachActiveEnemy(enemies, enemy => {
+    updated.push(enemy.id)
+    if (enemy.id === 'attacker') enemies.shift()
+  })
+  assert.deepEqual(updated, ['attacker', 'survivor'])
+})
+
+test('an enemy defeated by a counter before its turn cannot act', () => {
+  const attacker = { active: true }
+  const nearby = { active: true }
+  const updated = []
+  forEachActiveEnemy([attacker, nearby], enemy => {
+    updated.push(enemy)
+    if (enemy === attacker) nearby.active = false
+  })
+  assert.deepEqual(updated, [attacker])
+})
 
 test('light attacks scale each of the three combo hits with weapon level', () => {
   const hits = weaponLevel => [1, 2, 3].map(combo =>
