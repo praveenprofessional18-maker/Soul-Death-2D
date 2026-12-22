@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { attackDamage } from '../systems/combat'
+import { attackDamage, forEachActiveEnemy } from '../systems/combat'
 import { joystickState } from '../systems/joystick'
 import { LAST_CHAPTER, readSave, writeSave } from '../systems/saveData'
 
@@ -1450,7 +1450,7 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   updateEnemies(time) {
-    this.enemies.getChildren().forEach(enemy => {
+    forEachActiveEnemy(this.enemies.getChildren(), enemy => {
       if (enemy.aiFrozenUntil > time) {
         enemy.setVelocityX(0)
         return
@@ -1546,8 +1546,8 @@ export default class LoopScene extends Phaser.Scene {
           this.boss.hp -= 35
           if (this.boss.hp <= 0) this.defeatBoss()
         }
-        this.enemies.getChildren().forEach(enemy => {
-          if (Math.abs(enemy.x - hero.x) < 100) {
+        this.enemies.getChildren().slice().forEach(enemy => {
+          if (enemy.active && Math.abs(enemy.x - hero.x) < 100) {
             enemy.hp -= 35
             if (enemy.hp <= 0) {
               enemy.destroy()
