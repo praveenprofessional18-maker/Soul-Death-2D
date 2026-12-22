@@ -1506,7 +1506,10 @@ export default class LoopScene extends Phaser.Scene {
   updateBoss(time) {
     if (!this.boss || !this.boss.active) return
     const hero = this.heroes[this.active]
-    this.bossHud.setVisible(true)
+    if (!this.bossHud.visible) {
+      this.updateBossHealth()
+      this.bossHud.setVisible(true)
+    }
     this.boss.setVelocityX(Math.sign(hero.x - this.boss.x) * (this.boss.phase === 1 ? 55 : 95 + this.loopCount * 8))
     if (time > this.boss.nextAttack) {
       this.boss.nextAttack = time + (this.chapter === 4 ? 2200 : 1500)
@@ -1531,8 +1534,9 @@ export default class LoopScene extends Phaser.Scene {
     if (!this.boss) return
     if (this.boss.hp < this.boss.maxHp * .45) {
       this.boss.phase = 2
-      this.bossName.setText(`${this.chapter === 4 ? 'STONE GUARDIAN' : 'SHADOW GUARDIAN'}  /  PHASE 2`)
     }
+    const name = this.boss.texture.key === 'stoneBoss' ? 'STONE GUARDIAN' : 'SHADOW GUARDIAN'
+    this.bossName.setText(`${name}  /  PHASE ${this.boss.phase}`)
     this.bossBar.setScale(Math.max(0, this.boss.hp / this.boss.maxHp), 1)
   }
 
