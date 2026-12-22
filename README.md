@@ -24,6 +24,14 @@ npm run preview
 npm test
 ```
 
+## Checking saves across dev and preview
+
+Press **Escape** during play and select **SAVE GAME**. Reload the page and select **CONTINUE** to open the saved chapter. **PLAY** starts at the first chapter. **NEW GAME** clears both the save and its backup.
+
+If **CONTINUE** starts at the first chapter after switching from `npm run dev` to `npm run preview`, reopen the original URL in the same browser profile. Each origin (protocol, host and port) has separate `localStorage`, so different Vite ports can show different progress.
+
+In browser developer tools, check the original site's local storage for `mystery-loop-save`. If that entry is missing or fails to decode, the game tries `mystery-loop-save-backup`. Run `node --test src/game/systems/saveData.test.js` to check recovery and legacy save migration in isolation.
+
 ## Controls
 
 | Action | Keyboard controls |
