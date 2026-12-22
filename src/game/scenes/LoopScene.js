@@ -517,7 +517,7 @@ export default class LoopScene extends Phaser.Scene {
     this.input.on('pointerup', releaseJoystick)
     this.input.on('pointerupoutside', releaseJoystick)
 
-    // Focus loss can swallow the release events for active touches.
+    // Focus loss or the pause menu can swallow touch releases.
     const resetMobileInput = () => {
       joystickPointer = null
       this.resetMobileJoystick(joystick, joystickKnob)
@@ -525,9 +525,11 @@ export default class LoopScene extends Phaser.Scene {
       this.mobile.jumpPressed = false
     }
     const gameEvents = this.game.events
+    this.events.on(Phaser.Scenes.Events.PAUSE, resetMobileInput)
     gameEvents.on(Phaser.Core.Events.BLUR, resetMobileInput)
     gameEvents.on(Phaser.Core.Events.HIDDEN, resetMobileInput)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, resetMobileInput)
       gameEvents.off(Phaser.Core.Events.BLUR, resetMobileInput)
       gameEvents.off(Phaser.Core.Events.HIDDEN, resetMobileInput)
     })
