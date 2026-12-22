@@ -838,6 +838,10 @@ export default class LoopScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.dead) return
+    if (Phaser.Input.Keyboard.JustDown(this.keys.ESC)) {
+      this.callbacks.onPause?.()
+      return
+    }
     if (Phaser.Input.Keyboard.JustDown(this.keys.F) || Phaser.Input.Keyboard.JustDown(this.keys.I)) {
       this.toggleDossier()
       if (this.dossierOpen) this.updateDossier()
@@ -868,7 +872,6 @@ export default class LoopScene extends Phaser.Scene {
     this.checkChapterProgress()
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.Q)) this.switchHero()
-    if (Phaser.Input.Keyboard.JustDown(this.keys.ESC)) this.callbacks.onPause?.()
     if (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.mobile.interact) this.interact()
   }
 
