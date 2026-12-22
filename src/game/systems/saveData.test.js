@@ -69,6 +69,19 @@ test('recovers a corrupt primary save from the previous valid backup', () => {
   assert.equal(JSON.parse(storage.getItem(SAVE_KEY)).version, SAVE_VERSION)
 })
 
+test('restores progress without overwriting the backup for non-object JSON saves', () => {
+  const backup = JSON.stringify({ version: SAVE_VERSION, data: { chapter: 3 } })
+  for (const raw of ['null', '[]', 'false', '0', '"text"']) {
+    const storage = new MemoryStorage()
+    storage.setItem(SAVE_KEY, raw)
+    storage.setItem(SAVE_BACKUP_KEY, backup)
+
+    assert.equal(readSave(storage).chapter, 3)
+    assert.equal(JSON.parse(storage.getItem(SAVE_KEY)).data.chapter, 3)
+    assert.equal(storage.getItem(SAVE_BACKUP_KEY), backup)
+  }
+})
+
 test('backs up the previous valid save before writing a new one', () => {
   const storage = new MemoryStorage()
   writeSave({ chapter: 1 }, storage)

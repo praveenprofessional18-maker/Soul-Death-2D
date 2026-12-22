@@ -79,7 +79,8 @@ export function normalizeSave(value) {
 
 function decodeSave(raw) {
   const value = JSON.parse(raw)
-  if (isRecord(value) && value.version !== undefined) {
+  if (!isRecord(value)) throw new Error('Expected a save object.')
+  if (value.version !== undefined) {
     if (value.version !== SAVE_VERSION || !isRecord(value.data)) {
       throw new Error(`Unsupported save version: ${value.version}`)
     }
