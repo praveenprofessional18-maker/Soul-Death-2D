@@ -1617,7 +1617,7 @@ export default class LoopScene extends Phaser.Scene {
     this.dialogue.setText('SOUL DEATH RESTORES YOU — checkpoint reached')
     this.time.delayedCall(900, () => {
       this.health[this.active] = 100
-      this.heroes[this.active].setPosition(this.checkpoint.x, this.checkpoint.y)
+      this.heroes[this.active].body.reset(this.checkpoint.x, this.checkpoint.y)
       this.heroes[this.active].health = 100
       this.heroes[this.active].dying = false
       this.saveProgress()
