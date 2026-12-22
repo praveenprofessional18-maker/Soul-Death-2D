@@ -123,6 +123,16 @@ footer { position:absolute; z-index:3; bottom:3%; left:4%; right:4%; display:fle
 @keyframes smoke-drift { from { transform:translate(-5vw,8vh) scale(.8) rotate(-8deg); } to { transform:translate(8vw,-6vh) scale(1.25) rotate(12deg); } }
 @keyframes ember-rise { 0% { opacity:0; transform:translate3d(0,60px,0) scale(.6); } 15% { opacity:.8; } 85% { opacity:.65; } 100% { opacity:0; transform:translate3d(24px,-80vh,0) scale(1.3); } }
 @keyframes title-reveal { from { opacity:0; transform:translate(-50%,24px); filter:blur(8px); } to { opacity:1; transform:translate(-50%,0); filter:blur(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .opening-cinematic .opening-art,
+  .opening-cinematic .opening-art *,
+  .opening-cinematic .opening-smoke,
+  .opening-cinematic .opening-particles i,
+  .opening-cinematic .opening-title { animation:none; }
+  .opening-cinematic .opening-art { transform:none; }
+  .opening-cinematic .white-eye,
+  .opening-cinematic .opening-title { opacity:1; }
+}
 @media (max-width: 760px) {
   .menu-screen { min-height:100dvh; overflow-y:auto; }
   .opening-actions { inset:16px 16px auto; }
