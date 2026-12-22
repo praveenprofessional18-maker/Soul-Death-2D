@@ -3,6 +3,16 @@ import { createGame } from './game/createGame'
 import { clearSave, readSave, writeSave } from './game/systems/saveData'
 import './App.css'
 
+const QUALITY_KEY = 'mystery-loop-quality'
+
+function readQuality() {
+  try {
+    return localStorage.getItem(QUALITY_KEY) === 'LOW' ? 'LOW' : 'HIGH'
+  } catch {
+    return 'HIGH'
+  }
+}
+
 const chapters = [
   ['01', 'THE BEGINNING', 'Learn movement and combat'],
   ['02', 'HAUNTED FOREST', 'Explore and defeat shadows'],
@@ -129,7 +139,8 @@ export default function App() {
   }
   const [ending, setEnding] = useState('falseEscape')
   const [difficulty, setDifficulty] = useState(() => readSave().difficulty || 'NORMAL')
-  const [quality, setQuality] = useState(() => localStorage.getItem('mystery-loop-quality') || 'HIGH')
+  const [quality, setQuality] = useState(readQuality)
+  const [qualityUnsaved, setQualityUnsaved] = useState(false)
 
   useEffect(() => {
     if (screen === 'game' && host.current && !gameRef.current) {
@@ -218,9 +229,21 @@ export default function App() {
 
   function cycleQuality() {
     const next = quality === 'HIGH' ? 'LOW' : 'HIGH'
-    localStorage.setItem('mystery-loop-quality', next)
     setQuality(next)
+    try {
+      localStorage.setItem(QUALITY_KEY, next)
+      setQualityUnsaved(false)
+    } catch {
+      setQualityUnsaved(true)
+    }
   }
+
+  const qualityButton = (
+    <button onClick={cycleQuality}>
+      EFFECTS: {quality}
+      {qualityUnsaved && <small role="status"> (session only)</small>}
+    </button>
+  )
 
   useEffect(() => {
     if (!introVisible || screen !== 'menu') return undefined
@@ -242,7 +265,7 @@ export default function App() {
               <h2>SOUL DEATH</h2>
               <button onClick={resumeGame}>RESUME</button>
               <button onClick={saveGame}>SAVE GAME</button>
-              <button onClick={cycleQuality}>EFFECTS: {quality}</button>
+              {qualityButton}
               <button onClick={() => setMuted(v => !v)}>{muted ? 'UNMUTE' : 'MUTE'}</button>
               <button onClick={toggleFullscreen}>FULLSCREEN</button>
               <button onClick={goMenu}>EXIT TO MENU</button>
@@ -284,7 +307,7 @@ export default function App() {
           <button onClick={toggleFullscreen}>FULLSCREEN</button>
           <button onClick={() => setMuted(v => !v)}>{muted ? 'SOUND OFF' : 'SOUND ON'}</button>
           <button onClick={cycleDifficulty}>DIFFICULTY: {difficulty}</button>
-          <button onClick={cycleQuality}>EFFECTS: {quality}</button>
+          {qualityButton}
         </nav>
       </header>
 
@@ -331,7 +354,7 @@ export default function App() {
             <p className="eyebrow">SYSTEM SETTINGS</p>
             <h2 id="settings-title">THE NIGHT LISTENS</h2>
             <button autoFocus onClick={cycleDifficulty}>DIFFICULTY: {difficulty}</button>
-            <button onClick={cycleQuality}>EFFECTS: {quality}</button>
+            {qualityButton}
             <button onClick={() => setMuted(value => !value)}>{muted ? 'SOUND OFF' : 'SOUND ON'}</button>
             <button className="settings-close" onClick={closeSettings}>RETURN TO MENU</button>
           </section>
