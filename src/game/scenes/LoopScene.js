@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { attackDamage } from '../systems/combat'
+import { joystickState } from '../systems/joystick'
 import { LAST_CHAPTER, readSave, writeSave } from '../systems/saveData'
 
 const CHAPTERS = [
@@ -554,14 +555,10 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   updateMobileJoystick(pointer, joystick, knob) {
-    const dx = pointer.x - joystick.x
-    const dy = pointer.y - joystick.y
-    const distance = Math.sqrt(dx * dx + dy * dy)
-    const limit = 30
-    const scale = distance > limit ? limit / distance : 1
-    knob.setPosition(dx * scale, dy * scale)
-    this.mobile.left = dx * scale < -10
-    this.mobile.right = dx * scale > 10
+    const { x, y, left, right } = joystickState(pointer.x - joystick.x, pointer.y - joystick.y)
+    knob.setPosition(x, y)
+    this.mobile.left = left
+    this.mobile.right = right
   }
 
   resetMobileJoystick(joystick, knob) {
