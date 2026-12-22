@@ -82,6 +82,24 @@ test('restores progress without overwriting the backup for non-object JSON saves
   }
 })
 
+test('returns backup progress even when restoring the primary save fails', () => {
+  const storage = new MemoryStorage()
+  const backup = JSON.stringify({ version: SAVE_VERSION, data: { chapter: 4, xp: 80 } })
+  storage.setItem(SAVE_BACKUP_KEY, backup)
+  const attempts = []
+  storage.setItem = key => {
+    attempts.push(key)
+    throw new Error('quota exceeded')
+  }
+
+  const save = readSave(storage)
+
+  assert.deepEqual(attempts, [SAVE_KEY])
+  assert.equal(save.chapter, 4)
+  assert.equal(save.xp, 80)
+  assert.equal(storage.getItem(SAVE_BACKUP_KEY), backup)
+})
+
 test('backs up the previous valid save before writing a new one', () => {
   const storage = new MemoryStorage()
   writeSave({ chapter: 1 }, storage)
