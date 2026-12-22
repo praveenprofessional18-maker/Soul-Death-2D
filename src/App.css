@@ -49,8 +49,9 @@ h1 em { color:#87aaa4; font-family:'Cormorant Garamond', serif; font-size:.68em;
 .chapter-drawer span { font-size:14px; letter-spacing:1px; }
 .chapter-drawer small { display:block; color:#596c69; font-size:9px; letter-spacing:.5px; }
 footer { position:absolute; z-index:3; bottom:3%; left:4%; right:4%; display:flex; justify-content:space-between; color:#60736f; font-size:10px; letter-spacing:2px; }
-.game-shell { width:100vw; height:100vh; background:#050909; overflow:hidden; }
-.phaser-host, .phaser-host canvas { width:100%!important; height:100%!important; display:block; }
+.game-shell { width:100vw; height:100vh; height:100dvh; background:#050909; overflow:hidden; }
+.phaser-host { width:100%; height:100%; }
+.phaser-host canvas { display:block; }
 .pause-backdrop { position:absolute; inset:0; z-index:20; display:grid; place-items:center; background:rgba(2,7,7,.78); backdrop-filter:blur(5px); }
 .pause-panel { width:min(420px,90vw); border:1px solid #4d6965; background:#091211; padding:38px; text-align:center; }
 .pause-panel h2 { font-size:42px; margin:8px 0 24px; }
