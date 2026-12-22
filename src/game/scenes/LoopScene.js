@@ -1521,6 +1521,7 @@ export default class LoopScene extends Phaser.Scene {
   }
 
   damageHero(amount, sourceX = null) {
+    if (this.dead) return
     const hero = this.heroes[this.active]
     if (hero.dodging || hero.invulnerable) {
       if (hero.dodging && this.time.now - hero.dodgeAt < 220) {
