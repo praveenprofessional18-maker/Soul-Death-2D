@@ -26,15 +26,22 @@ npm test
 
 ## Controls
 
-- Move: A / D
-- Jump / double jump / wall jump: W / Space
-- Sprint: hold Shift; slide: Shift + S
-- Attack: J (three-hit combo); heavy attack: Shift + J after unlocking
+| Action | Keyboard controls |
+| --- | --- |
+| Move and sprint | Hold **A** for left or **D** for right. Hold **Shift** to sprint. |
+| Slide | On the ground, hold **Shift** and press **S** or **↓**. |
+| Jump | Press **W** or **Space**. Press again in midair to double jump or against a wall to wall jump. |
+| Attack | Tap **J** once per strike. Keep strikes within 1.05 seconds of each other for a three-hit combo. |
+| Heavy attack | After awakening and unlocking Heavy Strike, hold **Shift** and tap **J**. Each strike costs 24 stamina. |
+| Interact | Press **E** near a memory, the forest training dummy, or the hidden path. Memories also collect automatically up close. The path requires at least one memory. |
+| Restart after death | Your hero automatically returns to the checkpoint with full health. **R** activates ultimate form after awakening. |
+
+### Other controls
+
 - Block: hold C; dodge / air dash: L
 - Inferno Warrior (after awakening): K fire chain, hold Z to charge a projectile, X spin, V meteor slam, B uppercut, R ultimate form
 - Shadow Warrior (after awakening): K shadow dash, Z bind, X clones, V aerial slash / void burst, B teleport strike, R ultimate form
 - Dual-hero ultimate: U
-- Interact: E (memories also collect when approached)
 - Switch hero: Q
 - Move list: M
 - Skill tree / inventory dossier: F or I; unlock skills with 1 / 2 / 3
