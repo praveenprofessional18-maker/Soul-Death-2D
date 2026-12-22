@@ -462,6 +462,8 @@ export default class LoopScene extends Phaser.Scene {
     this.hudBg = this.add.rectangle(0, 0, 390, 150, 0x08100f, .82).setOrigin(0)
     this.chapterText = this.add.text(18, 10, `CHAPTER 0${this.chapter + 1}  ${CHAPTERS[this.chapter]}`, { fontFamily: 'Impact', fontSize: '17px', fill: '#b9ceca', letterSpacing: 2 })
     this.heroText = this.add.text(18, 38, '01  THE BLADE', { fontFamily: 'Impact', fontSize: '14px', fill: '#70b1bd' })
+    this.hudHeroIndex = 0
+    this.hudHeroStage = null
     this.healthText = this.add.text(18, 64, 'HEALTH', { fontFamily: 'Impact', fontSize: '10px', fill: '#839d98' })
     this.healthBar = this.add.rectangle(74, 68, 260, 8, 0xa7c9c2).setOrigin(0)
     this.energyText = this.add.text(18, 82, 'ENERGY', { fontFamily: 'Impact', fontSize: '10px', fill: '#839d98' })
@@ -1637,8 +1639,13 @@ export default class LoopScene extends Phaser.Scene {
 
   updateHud(hero) {
     const stage = hero.formUntil > this.time.now ? 'ULTIMATE' : this.powersAwakened ? 'AWAKENED' : 'HUMAN'
-    this.heroText.setText(`${this.active === 0 ? '01  THE BLADE' : '02  THE PHANTOM'}  /  ${stage}`)
-    this.heroText.setColor(this.active === 0 ? '#70b1bd' : '#b191d3')
+    const heroChanged = this.hudHeroIndex !== this.active
+    if (heroChanged || this.hudHeroStage !== stage) {
+      this.heroText.setText(`${this.active === 0 ? '01  THE BLADE' : '02  THE PHANTOM'}  /  ${stage}`)
+      if (heroChanged) this.heroText.setColor(this.active === 0 ? '#70b1bd' : '#b191d3')
+      this.hudHeroIndex = this.active
+      this.hudHeroStage = stage
+    }
     this.healthBar.setScale(hero.health / 100, 1)
     this.energyBar.setScale(hero.energy / 100, 1)
     this.staminaBar.setScale(hero.stamina / 100, 1)
